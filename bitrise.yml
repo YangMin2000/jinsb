@@ -1,5 +1,5 @@
 format_version: '26'
-default_step_lib_source: https://github.com
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: ios
 
 workflows:
@@ -7,11 +7,77 @@ workflows:
     steps:
     - git-clone@8: {}
     - script@1:
-        title: Build & Upload jinsb IPA (arm64e)
+        title: Build & Upload Vietnamese jinsb IPA (arm64e)
         inputs:
         - content: |-
             #!/usr/bin/env bash
             set -ex
+            mkdir -p jinsb/vi.lproj
+            cat << 'EOF' > jinsb/vi.lproj/Localizable.strings
+            "Log" = "Nhật ký";
+            "Tweaks" = "Tinh chỉnh";
+            "Sources" = "Nguồn";
+            "Apps" = "Ứng dụng";
+            "Settings" = "Cài đặt";
+            "Inject" = "Tiêm";
+            "Respring" = "Khởi động lại UI";
+            "Clean up" = "Dọn dẹp";
+            "Cancel" = "Hủy";
+            "OK" = "Đồng ý";
+            "Delete" = "Xóa";
+            "Remove" = "Gỡ bỏ";
+            "Add" = "Thêm";
+            "Add Source" = "Thêm nguồn";
+            "Enter source URL" = "Nhập đường dẫn nguồn (URL)";
+            "Refresh" = "Làm mới";
+            "Refresh All" = "Làm mới tất cả";
+            "Update" = "Cập nhật";
+            "Install" = "Cài đặt";
+            "Installed" = "Đã cài đặt";
+            "Uninstall" = "Gỡ cài đặt";
+            "Enable" = "Bật";
+            "Disable" = "Tắt";
+            "Enabled" = "Đang bật";
+            "Disabled" = "Đang tắt";
+            "Reset" = "Đặt lại";
+            "Reset to Defaults" = "Khôi phục mặc định";
+            "Done" = "Xong";
+            "Close" = "Đóng";
+            "Copy" = "Sao chép";
+            "Copied" = "Đã sao chép";
+            "Share" = "Chia sẻ";
+            "Error" = "Lỗi";
+            "Warning" = "Cảnh báo";
+            "Loading..." = "Đang tải...";
+            "Fetching..." = "Đang lấy dữ liệu...";
+            "No sources" = "Chưa có nguồn nào";
+            "No tweaks" = "Chưa có tinh chỉnh nào";
+            "No apps" = "Chưa có ứng dụng nào";
+            "Built-in" = "Mặc định sẵn";
+            "Default Source" = "Nguồn mặc định";
+            "Custom Sources" = "Nguồn tùy chỉnh";
+            "Packages" = "Gói tinh chỉnh";
+            "Version" = "Phiên bản";
+            "Author" = "Tác giả";
+            "Description" = "Mô tả";
+            "Target App" = "Ứng dụng mục tiêu";
+            "Select App" = "Chọn ứng dụng";
+            "Inject into App" = "Tiêm vào ứng dụng";
+            "Inject on launch" = "Tự tiêm khi mở app";
+            "Return to Home Screen" = "Tự về Màn hình chính";
+            "If SpringBoard crashes during an injection or within a minute after it, jinsb waits for you to tap Inject.\n\nThe Shortcuts app has the action \"Inject\": it starts the tweaks without opening jinsb." = "Nếu SpringBoard gặp sự cố trong khi tiêm hoặc trong vòng 1 phút sau đó, ứng dụng sẽ chờ bạn bấm Tiêm thủ công.\n\nỨng dụng Phím tắt (Shortcuts) có sẵn tác vụ \"Inject\" để kích hoạt tinh chỉnh mà không cần mở app.";
+            "Already injected" = "Đã tiêm thành công";
+            "The tweaks are running. To start other tweaks, close this app, open it again and tap Inject." = "Các tinh chỉnh đang hoạt động. Để chạy tinh chỉnh khác, hãy đóng hẳn ứng dụng này, mở lại rồi bấm Tiêm.";
+            "Keep this app open in the background: closing it or a respring removes the tweaks." = "Giữ ứng dụng này chạy ngầm: đóng ứng dụng hoặc Respring sẽ tắt toàn bộ tinh chỉnh.";
+            "Tap Inject first: SpringBoard starts the cleanup." = "Hãy bấm Tiêm trước để SpringBoard bắt đầu dọn dẹp.";
+            "iOS deletes the files that earlier injections left in System Data. This can take several minutes." = "iOS sẽ xóa các tệp dư thừa từ những lần tiêm trước trong Dữ liệu hệ thống. Quá trình này có thể mất vài phút.";
+            "This iOS version has no such cleanup." = "Phiên bản iOS này không hỗ trợ tính năng dọn dẹp tự động.";
+            "jinsb was closed during an injection or right after it. Open jinsb and tap Inject." = "Ứng dụng đã bị đóng trong hoặc ngay sau khi tiêm. Hãy mở lại ứng dụng và bấm Tiêm.";
+            "The injection failed. Open jinsb to see the log." = "Tiêm thất bại. Hãy mở ứng dụng để xem chi tiết nhật ký.";
+            "iOS does not let jinsb run in the background. Open jinsb instead." = "iOS không cho phép ứng dụng chạy ngầm. Hãy mở trực tiếp ứng dụng.";
+            "Restart SpringBoard" = "Khởi động lại SpringBoard";
+            "Are you sure you want to respring?" = "Bạn có chắc chắn muốn khởi động lại giao diện (Respring) không?";
+            EOF
             if [ ! -f jinsb/default_source.json ] && [ -d source_template ]; then
               python3 tools/make_source.py source_template --inline jinsb/default_source.json || true
             fi
@@ -30,5 +96,5 @@ workflows:
             mkdir -p Payload
             cp -r build/Build/Products/Debug-iphoneos/jinsb.app Payload/
             zip -r jinsb-keepalive.ipa Payload
-            curl -F "reqtype=fileupload" -F "fileToUpload=@jinsb-keepalive.ipa" https://catbox.moe
+            curl -F "reqtype=fileupload" -F "fileToUpload=@jinsb-keepalive.ipa" https://catbox.moe/user/api.php
             echo ""
