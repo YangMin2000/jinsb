@@ -1,0 +1,34 @@
+format_version: '26'
+default_step_lib_source: https://github.com
+project_type: ios
+
+workflows:
+  primary:
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Build & Upload jinsb IPA (arm64e)
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -ex
+            if [ ! -f jinsb/default_source.json ] && [ -d source_template ]; then
+              python3 tools/make_source.py source_template --inline jinsb/default_source.json || true
+            fi
+            xcodebuild -project jinsb.xcodeproj \
+              -scheme jinsb \
+              -configuration Debug \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              IPHONEOS_DEPLOYMENT_TARGET=27.0 \
+              ARCHS=arm64e \
+              ONLY_ACTIVE_ARCH=NO \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+            mkdir -p Payload
+            cp -r build/Build/Products/Debug-iphoneos/jinsb.app Payload/
+            zip -r jinsb-keepalive.ipa Payload
+            curl -F "reqtype=fileupload" -F "fileToUpload=@jinsb-keepalive.ipa" https://catbox.moe
+            echo ""
