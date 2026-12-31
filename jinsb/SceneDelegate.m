@@ -6,6 +6,37 @@
 #import "Sources.h"
 #import "AppInject.h"
 
+@interface AppStoreStyleTabBarController : UITabBarController
+@end
+
+@implementation AppStoreStyleTabBarController
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    
+    // Tạo viên thuốc sáng mờ bao quanh tab đang chọn giống App Store
+    NSUInteger count = self.viewControllers.count;
+    if (count > 0 && self.tabBar.bounds.size.width > 0) {
+        CGFloat tabW = self.tabBar.bounds.size.width / (CGFloat)count;
+        CGFloat tabH = 54.0;
+        CGSize pillSize = CGSizeMake(tabW - 10.0, tabH);
+        
+        UIGraphicsBeginImageContextWithOptions(pillSize, NO, 0.0);
+        UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, pillSize.width, pillSize.height) cornerRadius:pillSize.height / 2.0];
+        [[UIColor colorWithWhite:1.0 alpha:0.16] setFill];
+        [path fill];
+        [[UIColor colorWithWhite:1.0 alpha:0.28] setStroke];
+        path.lineWidth = 0.6;
+        [path stroke];
+        UIImage *indicator = UIGraphicsGetImageFromCurrentImageContext();
+        UIGraphicsEndImageContext();
+        
+        self.tabBar.selectionIndicatorImage = indicator;
+    }
+}
+
+@end
+
 @interface SceneDelegate ()
 
 @end
@@ -14,58 +45,68 @@
 
 
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
-    // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
-    // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-    // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
-    // two tabs: the log with the actions, and the tweaks with their settings (PrefsUI.m)
     prefs_keep_copy();
     UINavigationController *log = [[UINavigationController alloc] initWithRootViewController:[MainViewController shared]];
-    log.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Log") image:[UIImage systemImageNamed:@"text.alignleft"] tag:0];
+    log.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Memories 🇨🇳") image:[UIImage systemImageNamed:@"text.alignleft"] tag:0];
     UINavigationController *tweaks = [[UINavigationController alloc] initWithRootViewController:[TweaksViewController new]];
     tweaks.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Tweaks") image:[UIImage systemImageNamed:@"slider.horizontal.3"] tag:1];
     UINavigationController *sources = [[UINavigationController alloc] initWithRootViewController:[SourcesViewController new]];
     sources.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Sources") image:[UIImage systemImageNamed:@"shippingbox"] tag:2];
     UINavigationController *apps = [[UINavigationController alloc] initWithRootViewController:[AppsViewController new]];
     apps.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Apps") image:[UIImage systemImageNamed:@"app.badge.checkmark"] tag:3];
-    UITabBarController *tabs = [UITabBarController new]; tabs.viewControllers = @[log, tweaks, apps, sources];
+    
+    AppStoreStyleTabBarController *tabs = [AppStoreStyleTabBarController new];
+    tabs.viewControllers = @[log, tweaks, apps, sources];
+    
+    // Cấu hình lớp kính siêu mỏng xuyên thấu giống App Store iOS 27
+    UITabBarAppearance *appearance = [[UITabBarAppearance alloc] init];
+    [appearance configureWithTransparentBackground];
+    appearance.backgroundEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark];
+    appearance.backgroundColor = [UIColor colorWithWhite:0.12 alpha:0.35];
+    
+    UIColor *activeBlue = [UIColor colorWithRed:0.04 green:0.52 blue:1.0 alpha:1.0];
+    appearance.stackedLayoutAppearance.selected.iconColor = activeBlue;
+    appearance.stackedLayoutAppearance.selected.titleTextAttributes = @{
+        NSForegroundColorAttributeName: activeBlue,
+        NSFontAttributeName: [UIFont systemFontOfSize:10.5 weight:UIFontWeightSemibold]
+    };
+    appearance.stackedLayoutAppearance.normal.iconColor = [UIColor colorWithWhite:0.92 alpha:0.85];
+    appearance.stackedLayoutAppearance.normal.titleTextAttributes = @{
+        NSForegroundColorAttributeName: [UIColor colorWithWhite:0.92 alpha:0.85],
+        NSFontAttributeName: [UIFont systemFontOfSize:10.5 weight:UIFontWeightMedium]
+    };
+    
+    tabs.tabBar.standardAppearance = appearance;
+    if (@available(iOS 15.0, *)) {
+        tabs.tabBar.scrollEdgeAppearance = appearance;
+    }
+    tabs.tabBar.tintColor = activeBlue;
+    
     if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=apps"]) tabs.selectedIndex = 2;
     if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=tweaks"]) tabs.selectedIndex = 1;
     if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=sources"]) tabs.selectedIndex = 3;
     self.window.rootViewController = tabs;
-    [log.viewControllers.firstObject loadViewIfNeeded];      // the log's controller reads the launch arguments, whichever tab is in front
+    [log.viewControllers.firstObject loadViewIfNeeded];
 }
 
 
 - (void)sceneDidDisconnect:(UIScene *)scene {
-    // Called as the scene is being released by the system.
-    // This occurs shortly after the scene enters the background, or when its session is discarded.
-    // Release any resources associated with this scene that can be re-created the next time the scene connects.
-    // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
 }
 
 
 - (void)sceneDidBecomeActive:(UIScene *)scene {
-    // Called when the scene has moved from an inactive state to an active state.
-    // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
 }
 
 
 - (void)sceneWillResignActive:(UIScene *)scene {
-    // Called when the scene will move from an active state to an inactive state.
-    // This may occur due to temporary interruptions (ex. an incoming phone call).
 }
 
 
 - (void)sceneWillEnterForeground:(UIScene *)scene {
-    // Called as the scene transitions from the background to the foreground.
-    // Use this method to undo the changes made on entering the background.
 }
 
 
 - (void)sceneDidEnterBackground:(UIScene *)scene {
-    // Called as the scene transitions from the foreground to the background.
-    // Use this method to save data, release shared resources, and store enough scene-specific state information
-    // to restore the scene back to its current state.
 }
 
 
